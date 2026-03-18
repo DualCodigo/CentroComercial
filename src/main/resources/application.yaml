@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: CentroComercial
+
+  data:
+    mongodb:
+      uri: ${MONGODB_ATLAS_URI:mongodb+srv://https://cloud.mongodb.com/v2/696df6ba5db387776255f7c7#/explorer/696df88f02b53c5b17b3725f/CentroComercial}
+      database: ${MONGODB_DATABASE:CentroComercial}
+
+  thymeleaf:
+    cache: false
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+
+server:
+  port: 8080
+
+app:
+  ollama:
+    models:
+      - id: llama3:latest
+        label: Llama 3
+        qInfo: N/D
+      - id: qwen2.5:3b
+        label: Qwen2.5 3B
+        qInfo: N/D
+
+    temperatures:
+      - value: 0.2
+        label: "0.2 — Más controlado"
+      - value: 0.4
+        label: "0.4 — Poco creativa"
+      - value: 0.6
+        label: "0.6 — Equilibrada"
+      - value: 0.8
+        label: "0.8 — Creativa"
+      - value: 1.0
+        label: "1.0 — Muy creativa"

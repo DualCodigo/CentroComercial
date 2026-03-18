@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: dgpspringollamaatlas
+
+  data:
+    mongodb:
+      uri: ${MONGODB_ATLAS_URI:mongodb+srv://darios252553_db_user:s640L1pWzLmA2ssK@cluster0.y0zr3an.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0}
+      database: ${MONGODB_DATABASE:dgpspringollamaatlas}
+
+  thymeleaf:
+    cache: false
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+
+server:
+  port: 8080
+
+app:
+  ollama:
+    models:
+      - id: llama3:latest
+        label: Llama 3
+        qInfo: N/D
+      - id: qwen2.5:3b
+        label: Qwen2.5 3B
+        qInfo: N/D
+
+    temperatures:
+      - value: 0.2
+        label: "0.2 — Más controlado"
+      - value: 0.4
+        label: "0.4 — Poco creativa"
+      - value: 0.6
+        label: "0.6 — Equilibrada"
+      - value: 0.8
+        label: "0.8 — Creativa"
+      - value: 1.0
+        label: "1.0 — Muy creativa"

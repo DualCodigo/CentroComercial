@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>dgpspringollamaatlas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.4;
+            color: #222;
+        }
+        h1, h2 { margin-bottom: 0.4rem; }
+        .muted { color: #666; }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            background: #fafafa;
+        }
+        label {
+            display: block;
+            margin-top: 0.8rem;
+            font-weight: bold;
+        }
+        textarea, select, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.7rem;
+            margin-top: 0.3rem;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        button {
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+        .error {
+            color: #a40000;
+            margin-top: 0.5rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.8rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.6rem;
+            vertical-align: top;
+            text-align: left;
+        }
+        th {
+            background: #f1f1f1;
+        }
+        .inline-note {
+            margin-top: 0.4rem;
+            font-size: 0.95rem;
+            color: #444;
+        }
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>dgpspringollamaatlas</h1>
+<p class="muted">
+    Prototipo MVC con Spring Boot, MongoDB Atlas y Ollama local.
+</p>
+
+<div class="card">
+    <form th:action="@{/ask}" th:object="${promptForm}" method="post">
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" th:field="*{prompt}" placeholder="Escribe aquí tu prompt..."></textarea>
+        <div class="error" th:if="${#fields.hasErrors('prompt')}" th:errors="*{prompt}"></div>
+
+        <div class="grid">
+            <div>
+                <label for="modelId">Modelo</label>
+                <select id="modelId" th:field="*{modelId}">
+                    <option th:each="m : ${models}"
+                            th:value="${m.id}"
+                            th:text="${m.label}"
+                            th:attr="data-qinfo=${m.qInfo}">
+                    </option>
+                </select>
+                <div class="inline-note">
+                    Q informativa: <strong id="qInfoDisplay" th:text="${selectedQInfo}">N/D</strong>
+                </div>
+            </div>
+
+            <div>
+                <label for="temperature">Temperatura</label>
+                <select id="temperature" th:field="*{temperature}">
+                    <option th:each="t : ${temperatures}"
+                            th:value="${t.value}"
+                            th:text="${t.label}">
+                    </option>
+                </select>
+                <div class="inline-note">
+                    Temperatura baja = respuesta más controlada. Temperatura alta = más variación creativa.
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">Enviar a Ollama</button>
+    </form>
+
+    <div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+</div>
+
+<div class="card" th:if="${lastResult != null}">
+    <h2>Última respuesta</h2>
+    <p><strong>Modelo:</strong> <span th:text="${lastResult.modelLabel}"></span></p>
+    <p><strong>Temperatura:</strong> <span th:text="${lastResult.temperature}"></span></p>
+    <p><strong>Q:</strong> <span th:text="${lastResult.qInfo}"></span></p>
+    <p><strong>Proveedor:</strong> <span th:text="${lastResult.provider}"></span></p>
+
+    <p><strong>Prompt</strong></p>
+    <pre th:text="${lastResult.prompt}"></pre>
+
+    <p><strong>Respuesta</strong></p>
+    <pre th:text="${lastResult.response}"></pre>
+</div>
+
+<div class="card">
+    <h2>Historial reciente</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Modelo</th>
+            <th>Temp</th>
+            <th>Q</th>
+            <th>Prompt</th>
+            <th>Respuesta</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${history}">
+            <td th:text="${#temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
+            <td th:text="${item.modelLabel}"></td>
+            <td th:text="${item.temperature}"></td>
+            <td th:text="${item.qInfo}"></td>
+            <td><pre th:text="${item.prompt}"></pre></td>
+            <td><pre th:text="${item.response}"></pre></td>
+        </tr>
+        <tr th:if="${history == null or #lists.isEmpty(history)}">
+            <td colspan="6">Todavía no hay registros.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modelSelect = document.getElementById("modelId");
+        const qInfoDisplay = document.getElementById("qInfoDisplay");
+
+        function updateQInfo() {
+            const selected = modelSelect.options[modelSelect.selectedIndex];
+            const qInfo = selected.getAttribute("data-qinfo") || "N/D";
+            qInfoDisplay.textContent = qInfo;
+        }
+
+        modelSelect.addEventListener("change", updateQInfo);
+        updateQInfo();
+    });
+</script>
+
+</body>
+</html>

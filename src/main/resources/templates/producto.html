@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Producto: ' + ${producto.title}">Producto</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.45;
+            color: #222;
+            background: #f7f7f7;
+        }
+
+        h1, h2 {
+            margin: 0 0 0.5rem 0;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .producto-detalle {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .producto-imagen img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .producto-info dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+        }
+
+        dt {
+            font-weight: bold;
+        }
+
+        dd {
+            margin: 0;
+        }
+
+        .especificaciones {
+            margin-top: 1rem;
+        }
+
+        .especificaciones dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+        }
+
+        .btn-link {
+            display: inline-block;
+            padding: 0.75rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            color: #222;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #eef3ff;
+            border: 1px solid #cad7ff;
+            border-radius: 12px;
+            padding: 0.2rem 0.55rem;
+            margin-right: 0.25rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .producto-detalle {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1 th:text="${producto.title}">Producto</h1>
+
+<div class="card">
+    <div class="producto-detalle">
+        <div class="producto-imagen">
+            <img th:if="${producto.image != null}" th:src="${producto.image}" alt="Imagen del producto">
+            <p th:if="${producto.image == null}">Sin imagen</p>
+        </div>
+        <div class="producto-info">
+            <dl>
+                <dt>ID:</dt>
+                <dd th:text="${producto.productId}"></dd>
+                <dt>EAN:</dt>
+                <dd th:text="${producto.EAN}"></dd>
+                <dt>Categoria:</dt>
+                <dd th:text="${producto.category}"></dd>
+                <dt>Marca:</dt>
+                <dd th:text="${producto.manufacturer}"></dd>
+                <dt>Precio:</dt>
+                <dd th:text="${#numbers.formatDecimal(producto.price, 1, 2)} + ' €'"></dd>
+                <dt>Stock:</dt>
+                <dd th:text="${producto.stock}"></dd>
+                <dt>Destacado:</dt>
+                <dd th:text="${producto.destacado} ? 'Si' : 'No'"></dd>
+                <dt>Rate:</dt>
+                <dd th:text="${producto.rate}"></dd>
+                <dt>Count:</dt>
+                <dd th:text="${producto.count}"></dd>
+                <dt>Color:</dt>
+                <dd th:text="${producto.color}"></dd>
+                <dt>Descripcion:</dt>
+                <dd th:text="${producto.description}"></dd>
+                <dt>Etiquetas:</dt>
+                <dd>
+                    <span class="badge" th:each="e : ${producto.etiquetas}" th:text="${e}"></span>
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="especificaciones" th:if="${producto.especificaciones != null and !producto.especificaciones.datos.isEmpty()}">
+        <h2>Especificaciones</h2>
+        <dl>
+            <div th:each="entry : ${producto.especificaciones.datos}">
+                <dt th:text="${entry.key}">:</dt>
+                <dd th:text="${entry.value}"></dd>
+            </div>
+        </dl>
+    </div>
+</div>
+
+<a class="btn-link" th:href="@{/}">Volver al catálogo</a>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Catalogo de productos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.4;
+            color: #222;
+        }
+        h1, h2 {
+            margin-bottom: 0.4rem;
+        }
+        .muted {
+            color: #666;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            background: #fafafa;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+        label {
+            display: block;
+            margin-top: 0.8rem;
+            font-weight: bold;
+        }
+        input, select, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.7rem;
+            margin-top: 0.3rem;
+        }
+        button {
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.8rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.6rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f1f1f1;
+        }
+        .badge {
+            display: inline-block;
+            background: #e8eefc;
+            border: 1px solid #c8d6ff;
+            border-radius: 12px;
+            padding: 0.2rem 0.6rem;
+            margin-right: 0.3rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.9rem;
+        }
+        .acciones {
+            display: flex;
+            gap: 0.8rem;
+            align-items: end;
+            margin-top: 1rem;
+        }
+        .acciones button,
+        .acciones a {
+            width: auto;
+        }
+        .btn-link {
+            display: inline-block;
+            padding: 0.7rem 1rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+            color: #222;
+            text-decoration: none;
+        }
+        .precio {
+            font-weight: bold;
+        }
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .acciones {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>Catalogo de productos</h1>
+<p class="muted">Busqueda estructurada sobre la coleccion <strong>productos</strong> en MongoDB Atlas.</p>
+
+<div class="card">
+    <form th:action="@{/catalogo/buscar}" th:object="${searchForm}" method="post">
+
+        <div class="grid">
+            <div>
+                <label for="texto">Texto</label>
+                <input id="texto" type="text" th:field="*{texto}" placeholder="portatil, monitor, gaming, oficina...">
+            </div>
+
+            <div>
+                <label for="categoria">Categoria</label>
+                <select id="categoria" th:field="*{category}">
+                    <option value="">Todas</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label for="marca">Marca</label>
+                <select id="marca" th:field="*{manufacturer}">
+                    <option value="">Todas</option>
+                    <option th:each="m : ${marcas}" th:value="${m}" th:text="${m}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label for="precioMax">Precio maximo</label>
+                <input id="precioMax" type="number" step="0.01" min="0" th:field="*{precioMax}" placeholder="900">
+            </div>
+        </div>
+
+        <label style="margin-top: 1rem;">
+            <input type="checkbox" th:field="*{soloDestacados}" style="width:auto; margin-right:0.4rem;">
+            Solo destacados
+        </label>
+
+        <div class="acciones">
+            <button type="submit">Buscar</button>
+            <a class="btn-link" th:href="@{/catalogo}">Limpiar filtros</a>
+            <a class="btn-link" th:href="@{/}">Ir al asistente Ollama</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Resultados</h2>
+    <p class="muted">
+        Productos encontrados: <strong th:text="${#lists.size(productos)}">0</strong>
+    </p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>EAN</th>
+            <th>Categoria</th>
+            <th>Marca</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Destacado</th>
+            <th>Descripcion</th>
+            <th>Etiquetas</th>
+            <th>Ver</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${productos}">
+            <td th:text="${p.EAN}"></td>
+            <td th:text="${p.category}"></td>
+            <td th:text="${p.manufacturer}"></td>
+            <td th:text="${p.title}"></td>
+            <td class="precio" th:text="${#numbers.formatDecimal(p.price, 1, 2)} + ' €'"></td>
+            <td th:text="${p.stock}"></td>
+            <td th:text="${p.destacado} ? 'Si' : 'No'"></td>
+            <td th:text="${p.description}"></td>
+            <td>
+                <span class="badge" th:each="e : ${p.etiquetas}" th:text="${e}"></span>
+            </td>
+            <td><a th:href="@{/producto/{id}(id=${p.id})}">Ver</a></td>
+        </tr>
+        <tr th:if="${productos == null or #lists.isEmpty(productos)}">
+            <td colspan="10">No hay productos que coincidan con la busqueda.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
